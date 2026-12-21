@@ -1,0 +1,4 @@
+interface:
+  display_name: "抖音财经反差短视频工作流"
+  short_description: "结合每日真实A股盘面，生成合规抖音15秒民国反差财经文案、合规校验与 MiniMax H3 音画渲染"
+  default_prompt: "用 douyin-finance-copywriter 生成今天收盘后的抖音财经反差文案、合规校验并输出 MiniMax H3 提示词"

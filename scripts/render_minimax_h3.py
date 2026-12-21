@@ -254,6 +254,7 @@ def main():
     parser.add_argument("--out-dir", type=Path, default=SKILL_ROOT / "outputs" / "rendered", help="成片输出目录")
     parser.add_argument("--global-api", action="store_true", help="使用国际站 api.minimax.io")
     parser.add_argument("--refs", nargs="*", type=Path, help="自定义参考图列表（默认使用 assets/ 下的 3 张免费定妆图）")
+    parser.add_argument("--no-refs", action="store_true", help="不使用固定参考图，纯文生多场景热点二创（推荐用于多场景轮换）")
     parser.add_argument("--post-only", nargs="+", type=Path, help="跳过生视频，直接拼接并加字幕/免责条")
     args = parser.parse_args()
 
@@ -273,7 +274,7 @@ def main():
         sys.exit(1)
 
     api_base = API_BASE_GLOBAL if args.global_api else API_BASE_CN
-    refs = [p for p in (args.refs or DEFAULT_REFS) if p.exists()]
+    refs = [] if args.no_refs else [p for p in (args.refs or DEFAULT_REFS) if p.exists()]
     print(f"加载参考图 ({len(refs)} 张，前 5 张免费): {[p.name for p in refs]}")
 
     if args.mode == "hybrid":

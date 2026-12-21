@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
 """
-抖音财经「炒股干货」文案合规、禁复盘、字数时长与防同质化校验器（Codex / Antigravity 通用）
+抖音财经/黄金「电影感双语干货」合规、禁复盘、字数时长与包装校验器（v4.0 · Codex / Antigravity 通用）
 
 校验项：
-1. 严禁当日行情复盘词（上证指数/创业板指/收报/万亿/涨跌家数/早盘翻红午盘跳水等）
+1. 严禁当日行情复盘词（上证指数/创业板指/收报/万亿/涨跌家数/今日复盘等）
 2. 严禁股票代码、荐股预测、绝对化收益、违规私域导流
-3. 必须包含合规免责声明（风险提示 + 不用于投资建议）
-4. 15–20 秒时长字数核算（每期有效口播建议 80–110 字，低于 75 字拦截提醒撑不满时长）
-5. 多期防单一场景/道具重复 & 必须标注抖音热门 BGM
-
-用法：
-  python3 scripts/validate_copy.py outputs/douyin_evergreen_10episodes.md
-  python3 scripts/validate_copy.py examples/episode_sample.json
+3. 严禁枪械/高频扇耳光等高风控画面动作词（告警提醒替换）
+4. 必须包含合规免责声明（风险提示 + 不用于投资建议）与 #AI创作浪潮计划 扶持标签
+5. 20–25 秒时长字数核算（每期有效口播 80–115 字）+ JSON 中英双语字幕完整性校验
 """
 
 from __future__ import annotations
@@ -25,11 +21,11 @@ BANNED_HARD = [
     (r"(?:^|[^0-9])(600|601|603|605|688|000|001|002|003|300|301)\d{3}(?:$|[^0-9])", "疑似包含具体 A 股股票代码"),
     (r"稳赚不赔|保证盈利|必涨停|明天必涨|绝对翻倍|躺赢暴富", "包含绝对化收益/预测违禁词"),
     (r"加微信|进群领牛股|扫码进群|私信领代码|带单群", "包含违规私域导流/荐股词"),
-    (r"上证指数|创业板指|深证成指|北证50|收报\d+|成交额.*\d+\.\d+万亿|涨跌家数|今日复盘|收盘复盘|早盘翻红.*午盘跳水", "违反「严禁发当日大盘复盘」红线，请改为常青炒股干货"),
+    (r"上证指数|创业板指|深证成指|北证50|收报\d+|成交额.*\d+\.\d+万亿|涨跌家数|今日复盘|收盘复盘|早盘翻红.*午盘跳水", "违反「严禁发当日大盘复盘」红线，请改为常青炒股干货或黄金科普"),
 ]
 
 SOFT_WARNINGS = [
-    (r"扇耳光|抽耳光|连扇巴掌", "包含高频肢体暴力动作词，建议替换为高张力非暴力二创动作"),
+    (r"扇耳光|抽耳光|连扇巴掌|举枪|手枪|枪口", "包含高风控暴力/枪械画面词，建议替换为雨夜强光对峙/拍桌/摔茶杯等安全电影张力动作"),
 ]
 
 REQUIRED_HINTS = [
@@ -53,23 +49,22 @@ def check_episode_word_counts_md(text: str) -> tuple[list[str], list[str]]:
         if not header:
             continue
         title = header.group(1).strip()
-        # 仅统计 5 镜分镜脚本里“）：”之后的实际口播台词（排除画面描述与置顶评论里的引号）
         body_before_prompt = sec.split("MiniMax H3")[0]
         spoken_lines = re.findall(r"）：\s*“([^”]+)”", body_before_prompt)
         if not spoken_lines:
             spoken_lines = re.findall(r"“([^”]+)”", body_before_prompt)
         total_chars = sum(count_cn_chars(line) for line in spoken_lines)
         if total_chars < 75:
-            errors.append(f"[FAIL] {title}: 口播仅 {total_chars} 字，撑不满 15–20 秒（要求 80–110 字）")
-        elif total_chars > 115:
-            warnings.append(f"[WARN] {title}: 口播 {total_chars} 字，可能超过 20 秒偏赶（建议 85–108 字）")
+            errors.append(f"[FAIL] {title}: 口播仅 {total_chars} 字，撑不满 20–25 秒（要求 80–115 字）")
+        elif total_chars > 120:
+            warnings.append(f"[WARN] {title}: 口播 {total_chars} 字，可能超过 25 秒偏长（建议 85–112 字）")
         else:
-            est = total_chars / 5.2 + 1.5
-            print(f"  [OK] {title}: 有效口播 {total_chars} 字（按5.2字/秒+1.5s空拍 ≈ {est:.1f}s）")
+            est = total_chars / 5.0 + 1.5
+            print(f"  [OK] {title}: 有效口播 {total_chars} 字（≈ {est:.1f}s）")
     return errors, warnings
 
 
-def check_episode_word_counts_json(text: str) -> tuple[list[str], list[str]]:
+def check_episode_json(text: str) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     try:
@@ -78,12 +73,17 @@ def check_episode_word_counts_json(text: str) -> tuple[list[str], list[str]]:
         return ["[FAIL] JSON 格式解析失败"], []
     subs = data.get("subtitles", [])
     total_chars = sum(count_cn_chars(item.get("text", "")) for item in subs)
+    missing_en = sum(1 for item in subs if not item.get("en", "").strip())
     if total_chars < 75:
-        errors.append(f"[FAIL] JSON 字幕口播仅 {total_chars} 字，撑不满 15–20 秒（要求 80–105 字）")
-    elif total_chars > 115:
-        warnings.append(f"[WARN] JSON 字幕口播 {total_chars} 字，可能偏长（建议 85–105 字）")
+        errors.append(f"[FAIL] JSON 字幕口播仅 {total_chars} 字，撑不满 20–25 秒")
+    elif total_chars > 120:
+        warnings.append(f"[WARN] JSON 字幕口播 {total_chars} 字，可能偏长")
     else:
-        print(f"  [OK] JSON {data.get('id', 'episode')}: 有效口播 {total_chars} 字（约 {total_chars / 5.0:.1f}s + 留白 ≈ 18–20s）")
+        print(f"  [OK] JSON {data.get('id', 'episode')}: 有效口播 {total_chars} 字，双语字幕 {len(subs) - missing_en}/{len(subs)} 条")
+    if missing_en > 0:
+        warnings.append(f"[WARN] JSON 有 {missing_en} 条字幕缺少英文翻译字段 `en`，电影双语质感将打折")
+    if "#AI创作浪潮计划" not in " ".join(data.get("hashtags", [])):
+        warnings.append("[WARN] JSON `hashtags` 未包含 `#AI创作浪潮计划`，建议加上以吃官方流量池")
     return errors, warnings
 
 
@@ -109,7 +109,7 @@ def validate_file(path: Path) -> int:
             errors.append(f"[FAIL] {msg}")
 
     if path.suffix.lower() == ".json":
-        e2, w2 = check_episode_word_counts_json(text)
+        e2, w2 = check_episode_json(text)
         errors.extend(e2)
         warnings.extend(w2)
     else:
@@ -121,6 +121,8 @@ def validate_file(path: Path) -> int:
                 cnt = text.count(prop)
                 if cnt >= 3:
                     warnings.append(f"[WARN] 道具/场景 '{prop}' 重复出现 {cnt} 次，建议增加场景多样性")
+            if "AI创作浪潮计划" not in text:
+                warnings.append("[WARN] 未标注 `#AI创作浪潮计划` 流量扶持标签")
             if "BGM" not in text and "bgm" not in text.lower():
                 warnings.append("[WARN] 未标注推荐挂载的抖音热门 BGM")
 
@@ -130,7 +132,7 @@ def validate_file(path: Path) -> int:
         print(e)
 
     if not errors:
-        print("[PASS] 合规、禁复盘、15–20s 时长与防同质化校验全部通过！")
+        print("[PASS] 合规、禁复盘、20–25s 双语电影包装与防同质化校验全部通过！")
         return 0
     return 1
 

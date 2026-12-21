@@ -1,4 +1,4 @@
 interface:
-  display_name: "抖音炒股干货二创工作流"
-  short_description: "搜抖音「炒股干货」高赞母题（严禁复盘），生成 18–20 秒多场景热门 BGM 二创脚本、自动校验与 MiniMax H3 渲染"
-  default_prompt: "用 douyin-finance-copywriter 打开抖音搜炒股干货（严禁发复盘），生成 18–20 秒多场景热门 BGM 二创文案并校验"
+  display_name: "抖音财经/黄金电影感双语干货工作流"
+  short_description: "70%硬核炒股干货+30%黄金避坑口诀（严禁复盘），20–25秒短句爆破+中英双语电影字幕+大黄字封面+MiniMax H3渲染"
+  default_prompt: "用 douyin-finance-copywriter 按 v4.0 电影感双语规范生成 1 期炒股干货或黄金避坑口诀（严禁复盘）并校验"

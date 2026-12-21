@@ -278,10 +278,16 @@ def main():
     print(f"加载参考图 ({len(refs)} 张，前 5 张免费): {[p.name for p in refs]}")
 
     if args.mode == "hybrid":
-        t1 = submit_h3_task(api_base, api_key, "MiniMax-H3", episode["prompt_clip1_7s"], 7, "768P", refs, args.ratio)
-        t2 = submit_h3_task(api_base, api_key, "MiniMax-H3-Lite", episode["prompt_clip2_8s"], 8, "768P", refs, args.ratio)
-        c1 = poll_and_download(api_base, api_key, t1, args.out_dir / f"{ep_id}_clip1_7s.mp4")
-        c2 = poll_and_download(api_base, api_key, t2, args.out_dir / f"{ep_id}_clip2_8s.mp4")
+        d1 = int(episode.get("clip1_duration", 10))
+        d2 = int(episode.get("clip2_duration", 9))
+        p1 = episode.get("prompt_clip1") or episode.get("prompt_clip1_7s")
+        p2 = episode.get("prompt_clip2") or episode.get("prompt_clip2_8s")
+        m1 = episode.get("clip1_model", "MiniMax-H3")
+        m2 = episode.get("clip2_model", "MiniMax-H3-Lite")
+        t1 = submit_h3_task(api_base, api_key, m1, p1, d1, "768P", refs, args.ratio)
+        t2 = submit_h3_task(api_base, api_key, m2, p2, d2, "768P", refs, args.ratio)
+        c1 = poll_and_download(api_base, api_key, t1, args.out_dir / f"{ep_id}_clip1_{d1}s.mp4")
+        c2 = poll_and_download(api_base, api_key, t2, args.out_dir / f"{ep_id}_clip2_{d2}s.mp4")
         package_video([c1, c2], final_mp4, episode, douyin_9x16=args.douyin_9x16)
     elif args.mode == "single":
         t1 = submit_h3_task(api_base, api_key, "MiniMax-H3-Lite", episode["prompt_single_15s"], 15, "768P", refs, args.ratio)

@@ -23,7 +23,7 @@ douyin-finance-copywriter/
 将本仓库克隆到全局或项目 skills 目录即可自动发现：
 
 ```bash
-git clone https://github.com/<your-username>/douyin-finance-copywriter.git \
+git clone https://github.com/MaggicMuLing/douyin-finance-copywriter.git \
   ~/.agents/skills/douyin-finance-copywriter
 ```
 

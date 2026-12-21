@@ -1,4 +1,4 @@
 interface:
-  display_name: "抖音财经/黄金电影感双语干货工作流"
-  short_description: "70%硬核炒股干货+30%黄金避坑口诀（严禁复盘），20–25秒短句爆破+中英双语电影字幕+大黄字封面+MiniMax H3渲染"
-  default_prompt: "用 douyin-finance-copywriter 按 v4.0 电影感双语规范生成 1 期炒股干货或黄金避坑口诀（严禁复盘）并校验"
+  display_name: "抖音财经人性电影短剧工作流"
+  short_description: "零复盘零技术讲课腔，100%人性博弈+交易心法+买金反差，20–25秒双语电影字幕+大黄字封面+MiniMax H3渲染"
+  default_prompt: "用 douyin-finance-copywriter 生成纯人性电影感交易心法脚本（零复盘、零技术指标讲课腔）并校验"
